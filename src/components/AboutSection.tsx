@@ -6,9 +6,9 @@ import { useRevealOnce } from '../utils/useReveal';
 import { PhotoSlot } from './PlaceholderSlot';
 
 export function AboutSection() {
-  const introReveal = useRevealOnce<HTMLDivElement>(0.12);
-  const arcReveal = useRevealOnce<HTMLDivElement>(0.15);
-  const developReveal = useRevealOnce<HTMLDivElement>(0.12);
+  const introReveal = useRevealOnce<HTMLDivElement>(0.02);
+  const arcReveal = useRevealOnce<HTMLDivElement>(0.02);
+  const developReveal = useRevealOnce<HTMLDivElement>(0.02);
 
   return (
     <section
@@ -21,7 +21,7 @@ export function AboutSection() {
           {/* About Intro */}
           <div
             ref={introReveal.ref}
-            className={`grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-12 items-start transition-all duration-500 ease-out ${
+            className={`grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-12 items-start transition-[opacity,transform] duration-500 ease-out ${
               introReveal.isVisible
                 ? 'opacity-100 translate-y-0'
                 : 'opacity-0 translate-y-3'
@@ -41,7 +41,7 @@ export function AboutSection() {
                 <p
                   key={idx}
                   style={{ transitionDelay: `${idx * 60}ms` }}
-                  className={`transition-all duration-500 ease-out ${
+                  className={`transition-[opacity,transform] duration-500 ease-out ${
                     introReveal.isVisible
                       ? 'opacity-100 translate-y-0'
                       : 'opacity-0 translate-y-3'
@@ -80,9 +80,8 @@ export function AboutSection() {
                       alt={card.photoAlt}
                       placeholderLabel={card.photoPlaceholderLabel}
                       variant="card"
-                      lazy
-                      width={400}
-                      height={500}
+                      width={597}
+                      height={800}
                       className="w-full h-full rounded-[14px]"
                     />
                     <div className="pointer-events-none absolute inset-x-3 bottom-3 flex justify-center">
@@ -154,9 +153,8 @@ export function AboutSection() {
                     alt={card.photoAlt}
                     placeholderLabel={card.photoPlaceholderLabel}
                     variant="card"
-                    lazy
-                    width={400}
-                    height={500}
+                    width={597}
+                    height={800}
                     className="w-full h-full rounded-[15px]"
                   />
                   <div className="pointer-events-none absolute inset-x-2.5 bottom-2.5 flex justify-center">
@@ -169,7 +167,7 @@ export function AboutSection() {
 
               {/* Concave center headline + CTA inside the arc */}
               <div
-                className={`absolute bottom-4 lg:bottom-8 left-1/2 -translate-x-1/2 z-10 flex flex-col items-center text-center gap-4 w-full max-w-md px-4 transition-all duration-500 ease-out ${
+                className={`absolute bottom-4 lg:bottom-8 left-1/2 -translate-x-1/2 z-10 flex flex-col items-center text-center gap-4 w-full max-w-md px-4 transition-[opacity,transform] duration-500 ease-out ${
                   arcReveal.isVisible
                     ? 'opacity-100 translate-y-0'
                     : 'opacity-0 translate-y-3'
@@ -202,7 +200,7 @@ export function AboutSection() {
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-12 items-start">
               <div className="lg:col-span-4">
                 <h3
-                  className={`font-display font-light text-2xl sm:text-3xl tracking-[-0.015em] text-ink-plum transition-all duration-500 ease-out ${
+                  className={`font-display font-light text-2xl sm:text-3xl tracking-[-0.015em] text-ink-plum transition-[opacity,transform] duration-500 ease-out ${
                     developReveal.isVisible
                       ? 'opacity-100 translate-y-0'
                       : 'opacity-0 translate-y-3'
@@ -216,8 +214,8 @@ export function AboutSection() {
                 {siteConfig.about.developItems.map((item, idx) => (
                   <li
                     key={item.number}
-                    style={{ transitionDelay: `${idx * 60}ms` }}
-                    className={`group flex items-center justify-between gap-4 py-4 sm:py-5 px-3 -mx-3 rounded-xl hover:bg-blush/75 transition-all duration-300 ease-out ${
+                    style={{ transitionDelay: `${idx * 45}ms` }}
+                    className={`group flex items-center justify-between gap-4 py-4 sm:py-5 px-3 -mx-3 rounded-xl hover:bg-blush/75 transition-[opacity,transform,background-color] duration-300 ease-out ${
                       developReveal.isVisible
                         ? 'opacity-100 translate-y-0'
                         : 'opacity-0 translate-y-3'

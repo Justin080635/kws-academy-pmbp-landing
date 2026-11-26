@@ -216,6 +216,10 @@
   }
 }
 
+.kws-marquee {
+  contain: layout paint;
+}
+
 .kws-marquee-viewport {
   overflow: hidden;
   -webkit-mask-image: linear-gradient(

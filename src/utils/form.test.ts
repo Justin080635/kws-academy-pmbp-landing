@@ -4,6 +4,7 @@ import {
   INITIAL_FORM_VALUES,
   buildSubmissionPayload,
   buildWhatsAppUrl,
+  createSubmissionId,
   extractUtmParams,
   isHoneypotTriggered,
   submitInterest,
@@ -12,6 +13,36 @@ import {
   validateStep1,
   validateWhatsApp,
 } from './form';
+import {
+  captureAttribution,
+  getStoredAttribution,
+  resetAttributionCacheForTests,
+} from './attribution';
+import { sanitizeAnalyticsParams } from './tracking';
+
+function createMemoryStorage(): Storage {
+  const store = new Map<string, string>();
+  return {
+    get length() {
+      return store.size;
+    },
+    clear() {
+      store.clear();
+    },
+    getItem(key: string) {
+      return store.get(key) ?? null;
+    },
+    key(index: number) {
+      return Array.from(store.keys())[index] ?? null;
+    },
+    removeItem(key: string) {
+      store.delete(key);
+    },
+    setItem(key: string, value: string) {
+      store.set(key, value);
+    },
+  };
+}
 
 test('validateFullName requires at least 2 trimmed characters', () => {
   assert.ok(validateFullName(''));
@@ -48,16 +79,45 @@ test('validateStep1 returns ordered field errors for invalid inputs', () => {
   assert.deepEqual(valid, {});
 });
 
-test('extractUtmParams reads UTM parameters from query string', () => {
+test('extractUtmParams reads all 5 UTM parameters including utm_term', () => {
   const utm = extractUtmParams(
-    '?utm_source=instagram&utm_medium=social&utm_campaign=jan2027&utm_content=reel_1',
+    '?utm_source=instagram&utm_medium=social&utm_campaign=jan2027&utm_content=reel_1&utm_term=brand_strategy',
   );
   assert.deepEqual(utm, {
     utm_source: 'instagram',
     utm_medium: 'social',
     utm_campaign: 'jan2027',
     utm_content: 'reel_1',
+    utm_term: 'brand_strategy',
   });
+});
+
+test('captureAttribution persists initial UTMs, landingPageUrl, and referrer across hash/page updates', () => {
+  resetAttributionCacheForTests();
+  const storage = createMemoryStorage();
+
+  const first = captureAttribution({
+    search: '?utm_source=instagram&utm_medium=cpc&utm_campaign=pmbp_q1&utm_content=video&utm_term=marketing',
+    pageUrl: 'https://academy.kws.example/?utm_source=instagram&utm_medium=cpc&utm_campaign=pmbp_q1&utm_content=video&utm_term=marketing',
+    referrer: 'https://l.instagram.com/',
+    storage,
+  });
+
+  const second = captureAttribution({
+    search: '',
+    pageUrl: 'https://academy.kws.example/#interest',
+    referrer: '',
+    storage,
+  });
+
+  assert.deepEqual(second, first);
+  assert.deepEqual(getStoredAttribution(storage), first);
+  assert.equal(
+    second.landingPageUrl,
+    'https://academy.kws.example/?utm_source=instagram&utm_medium=cpc&utm_campaign=pmbp_q1&utm_content=video&utm_term=marketing',
+  );
+  assert.equal(second.referrer, 'https://l.instagram.com/');
+  assert.equal(second.utm_term, 'marketing');
 });
 
 test('isHoneypotTriggered detects non-empty bot input', () => {
@@ -66,7 +126,7 @@ test('isHoneypotTriggered detects non-empty bot input', () => {
   assert.equal(isHoneypotTriggered('https://spam.example'), true);
 });
 
-test('buildSubmissionPayload includes all fields, UTMs, metadata, and ISO timestamp', () => {
+test('buildSubmissionPayload includes all fields, UTMs, attribution metadata, and ISO timestamp', () => {
   const now = new Date('2026-11-26T08:00:00.000Z');
   const payload = buildSubmissionPayload(
     {
@@ -82,14 +142,17 @@ test('buildSubmissionPayload includes all fields, UTMs, metadata, and ISO timest
       honeypot: '',
     },
     {
-      search: '?utm_source=linkedin&utm_campaign=pmbp',
+      submissionId: 'sub-123',
+      search: '?utm_source=linkedin&utm_campaign=pmbp&utm_term=cohort',
       referrer: 'https://linkedin.com',
       pageUrl: 'https://kws.example/#interest',
+      landingPageUrl: 'https://kws.example/?utm_source=linkedin&utm_campaign=pmbp&utm_term=cohort',
       now,
     },
   );
 
   assert.deepEqual(payload, {
+    submissionId: 'sub-123',
     fullName: 'Chinedu Eze',
     whatsapp: '+234 809 111 2233',
     email: 'chinedu@example.com',
@@ -102,22 +165,85 @@ test('buildSubmissionPayload includes all fields, UTMs, metadata, and ISO timest
     utm_medium: '',
     utm_campaign: 'pmbp',
     utm_content: '',
+    utm_term: 'cohort',
+    landingPageUrl: 'https://kws.example/?utm_source=linkedin&utm_campaign=pmbp&utm_term=cohort',
     referrer: 'https://linkedin.com',
     pageUrl: 'https://kws.example/#interest',
     submittedAt: '2026-11-26T08:00:00.000Z',
   });
 });
 
-test('buildWhatsAppUrl encodes prefilled message and preserves placeholder number', () => {
-  const url = buildWhatsAppUrl('234XXXXXXXXXX', 'Hello KWS Academy');
-  assert.equal(url, 'https://wa.me/234XXXXXXXXXX?text=Hello%20KWS%20Academy');
+test('createSubmissionId returns non-empty unique identifiers', () => {
+  const a = createSubmissionId();
+  const b = createSubmissionId();
+  assert.ok(a.length >= 8);
+  assert.notEqual(a, b);
 });
 
-test('submitInterest resolves with { ok: true } after waiting ~1s', async () => {
-  const start = Date.now();
-  const payload = buildSubmissionPayload(INITIAL_FORM_VALUES);
-  const res = await submitInterest(payload);
-  const elapsed = Date.now() - start;
+test('buildWhatsAppUrl encodes prefilled message and formats official WhatsApp number', () => {
+  const message =
+    "Hello, I'm interested in the KWS Academy Professional Marketing & Brand Communications Programme (PMBP), January 2027 cohort. Please share more information.";
+  const url = buildWhatsAppUrl('+234 904 125 1642', message);
+  assert.equal(
+    url,
+    `https://wa.me/2349041251642?text=${encodeURIComponent(message)}`,
+  );
+});
+
+test('submitInterest posts JSON to /api/interest and resolves on { ok: true }', async () => {
+  const payload = buildSubmissionPayload(INITIAL_FORM_VALUES, {
+    submissionId: 'sub-ok',
+  });
+  let capturedUrl = '';
+  let capturedInit: RequestInit | undefined;
+
+  const mockFetch: typeof fetch = async (input, init) => {
+    capturedUrl = String(input);
+    capturedInit = init;
+    return new Response(JSON.stringify({ ok: true }), {
+      status: 200,
+      headers: { 'Content-Type': 'application/json' },
+    });
+  };
+
+  const res = await submitInterest(payload, mockFetch);
+  assert.equal(capturedUrl, '/api/interest');
+  assert.equal(capturedInit?.method, 'POST');
   assert.deepEqual(res, { ok: true });
-  assert.ok(elapsed >= 900, `Expected >= 900ms delay, got ${elapsed}ms`);
+});
+
+test('submitInterest throws when /api/interest returns error status or { ok: false }', async () => {
+  const payload = buildSubmissionPayload(INITIAL_FORM_VALUES);
+  const failingFetch: typeof fetch = async () =>
+    new Response(
+      JSON.stringify({ ok: false, error: 'Google Sheets unavailable' }),
+      {
+        status: 502,
+        headers: { 'Content-Type': 'application/json' },
+      },
+    );
+
+  await assert.rejects(
+    () => submitInterest(payload, failingFetch),
+    /Google Sheets unavailable/,
+  );
+});
+
+test('sanitizeAnalyticsParams strips PII keys and email/phone values', () => {
+  const clean = sanitizeAnalyticsParams({
+    programme: 'PMBP',
+    location_bucket: 'Lagos',
+    goals_count: 2,
+    fullName: 'Adaeze Okafor',
+    email: 'adaeze@example.com',
+    whatsapp: '+234 801 234 5678',
+    notes: 'Reach me at adaeze@example.com',
+    callback: '08012345678',
+  });
+
+  assert.deepEqual(clean, {
+    programme: 'PMBP',
+    location_bucket: 'Lagos',
+    goals_count: 2,
+  });
 });

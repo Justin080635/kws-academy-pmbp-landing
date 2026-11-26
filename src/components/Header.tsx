@@ -18,11 +18,11 @@ export function Header() {
   return (
     <header className="sticky top-2 sm:top-3 z-40 px-2 sm:px-3 md:px-4 lg:px-5 pt-2">
       <div
-        className={`w-full rounded-full border transition-all duration-200 ease-out ${
+        className={`w-full rounded-full border transition-[box-shadow,border-color] duration-200 ease-out bg-surface-white ${
           scrolled
-            ? 'bg-surface-white/98 border-plum-border-strong shadow-[0_10px_30px_rgba(67,36,51,0.12)]'
-            : 'bg-surface-white/92 border-plum-border shadow-[0_4px_18px_rgba(67,36,51,0.06)]'
-        } backdrop-blur-md`}
+            ? 'border-plum-border-strong shadow-[0_10px_30px_rgba(67,36,51,0.12)]'
+            : 'border-plum-border shadow-[0_4px_18px_rgba(67,36,51,0.06)]'
+        }`}
       >
         <div className="max-w-[1440px] min-[1920px]:max-w-[1680px] mx-auto px-3 sm:px-6 md:px-10 lg:px-16 py-2 flex items-center justify-between gap-2 md:gap-8">
           <a

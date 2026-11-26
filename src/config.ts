@@ -170,8 +170,13 @@ export const siteConfig = {
       { label: 'Cohort', value: 'January 2027', tabular: true },
       { label: 'Location', value: 'Ikeja, Lagos' },
       { label: 'Delivery', value: 'In-person' },
-      { label: 'Programme Investment', value: '₦1,200,000', tabular: true },
     ] satisfies ProgrammeAttributeConfig[],
+    enquiry: {
+      heading: 'Interested in the January 2027 Cohort?',
+      supportingText:
+        'Get in touch with our team to receive programme details, discuss suitability and learn about the enrolment process.',
+      ctaLabel: 'Enquire About the Programme',
+    },
   },
 
   interestForm: {
@@ -256,7 +261,7 @@ export const siteConfig = {
       },
       readiness: {
         label:
-          'The programme is 3 months, delivered in person in Ikeja, and costs ₦1,200,000. Which best describes your current readiness?',
+          'The programme is 3 months and delivered in person in Ikeja. Which best describes your current readiness?',
         options: [
           'I am ready to invest and would like to discuss enrolment.',
           'I am interested but would like to understand the payment options.',
@@ -268,11 +273,11 @@ export const siteConfig = {
   },
 
   whatsapp: {
-    /** Replace with KWS Academy WhatsApp number in international format without + */
-    number: '234XXXXXXXXXX',
+    number: '2349041251642',
+    displayNumber: '+234 904 125 1642',
     message:
-      'Hello KWS Academy, I would like to express interest in the Professional Marketing & Brand Communications Programme (PMBP).',
-    floatingLabel: 'Chat on WhatsApp',
+      "Hello, I'm interested in the KWS Academy Professional Marketing & Brand Communications Programme (PMBP), January 2027 cohort. Please share more information.",
+    floatingLabel: 'Chat on WhatsApp (+234 904 125 1642)',
     footerLabel: 'WhatsApp',
   },
 

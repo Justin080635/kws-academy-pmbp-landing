@@ -1,11 +1,13 @@
-import { type FormEvent, useRef, useState } from 'react';
+import { type FormEvent, useEffect, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, Check } from 'lucide-react';
 import { siteConfig } from '../config';
+import { captureAttribution } from '../utils/attribution';
 import {
   INITIAL_FORM_VALUES,
   type InterestFormValues,
   type Step1ValidationErrors,
   buildSubmissionPayload,
+  createSubmissionId,
   isHoneypotTriggered,
   submitInterest,
   validateEmail,
@@ -29,7 +31,12 @@ export function InterestFormSection() {
   const fullNameRef = useRef<HTMLInputElement>(null);
   const whatsappRef = useRef<HTMLInputElement>(null);
   const emailRef = useRef<HTMLInputElement>(null);
-  const reveal = useRevealOnce<HTMLDivElement>(0.12);
+  const submissionIdRef = useRef<string>(createSubmissionId());
+  const reveal = useRevealOnce<HTMLDivElement>(0.02);
+
+  useEffect(() => {
+    captureAttribution();
+  }, []);
 
   const { fields } = siteConfig.interestForm;
   const totalSteps = siteConfig.interestForm.totalSteps;
@@ -142,21 +149,24 @@ export function InterestFormSection() {
       return;
     }
 
-    trackEvent('cta_click', { cta: 'submit-interest' });
+    trackEvent('cta_click', { cta_location: 'submit-interest' });
     setSubmitError(null);
     setIsSubmitting(true);
 
     try {
       const payload = buildSubmissionPayload(values, {
+        submissionId: submissionIdRef.current,
+        useStoredAttribution: true,
         search: typeof window !== 'undefined' ? window.location.search : '',
         referrer: typeof document !== 'undefined' ? document.referrer : '',
         pageUrl: typeof window !== 'undefined' ? window.location.href : '',
       });
 
       await submitInterest(payload);
-      trackEvent('form_submit_success', {
-        location: payload.location || 'unspecified',
-        goalsCount: payload.goals.length,
+      trackEvent('generate_lead', {
+        programme: 'PMBP',
+        location_bucket: payload.location || 'unspecified',
+        goals_count: payload.goals.length,
       });
       setIsSubmitted(true);
     } catch {
@@ -178,7 +188,7 @@ export function InterestFormSection() {
       >
         <div className="max-w-[1440px] min-[1920px]:max-w-[1680px] mx-auto px-6 md:px-10 lg:px-16 py-10 sm:py-14 lg:py-20">
           <div
-            className={`max-w-[760px] mx-auto transition-all duration-500 ease-out ${
+            className={`max-w-[760px] mx-auto transition-[opacity,transform] duration-500 ease-out ${
               reveal.isVisible
                 ? 'opacity-100 translate-y-0'
                 : 'opacity-0 translate-y-3'
@@ -285,9 +295,13 @@ export function InterestFormSection() {
                   </div>
                 </div>
 
-                {/* Step 1: Questions 1-3 */}
+                {/* Step 1: Questions 1-3 (masked from Clarity session replay) */}
                 {step === 1 && (
-                  <div key="step-1" className="kws-step-enter space-y-5 sm:space-y-6">
+                  <div
+                    key="step-1"
+                    data-clarity-mask="true"
+                    className="kws-step-enter space-y-5 sm:space-y-6"
+                  >
                     <div>
                       <label
                         htmlFor="pmbp-full-name"
@@ -305,6 +319,7 @@ export function InterestFormSection() {
                         type="text"
                         required
                         autoComplete="name"
+                        data-clarity-mask="true"
                         value={values.fullName}
                         onChange={(e) => handleStep1Change('fullName', e.target.value)}
                         aria-invalid={Boolean(errors.fullName)}
@@ -319,6 +334,7 @@ export function InterestFormSection() {
                         <p
                           id="pmbp-full-name-error"
                           role="alert"
+                          data-clarity-mask="true"
                           className="mt-1.5 text-xs sm:text-sm text-error font-medium"
                         >
                           {errors.fullName}
@@ -344,6 +360,7 @@ export function InterestFormSection() {
                         inputMode="tel"
                         required
                         autoComplete="tel"
+                        data-clarity-mask="true"
                         value={values.whatsapp}
                         onChange={(e) => handleStep1Change('whatsapp', e.target.value)}
                         aria-invalid={Boolean(errors.whatsapp)}
@@ -358,6 +375,7 @@ export function InterestFormSection() {
                         <p
                           id="pmbp-whatsapp-error"
                           role="alert"
+                          data-clarity-mask="true"
                           className="mt-1.5 text-xs sm:text-sm text-error font-medium"
                         >
                           {errors.whatsapp}
@@ -383,6 +401,7 @@ export function InterestFormSection() {
                         inputMode="email"
                         required
                         autoComplete="email"
+                        data-clarity-mask="true"
                         value={values.email}
                         onChange={(e) => handleStep1Change('email', e.target.value)}
                         aria-invalid={Boolean(errors.email)}
@@ -397,6 +416,7 @@ export function InterestFormSection() {
                         <p
                           id="pmbp-email-error"
                           role="alert"
+                          data-clarity-mask="true"
                           className="mt-1.5 text-xs sm:text-sm text-error font-medium"
                         >
                           {errors.email}

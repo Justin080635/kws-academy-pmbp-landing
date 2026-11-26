@@ -32,11 +32,14 @@ export function Footer() {
               href={whatsappHref}
               target="_blank"
               rel="noopener noreferrer"
+              aria-label={siteConfig.whatsapp.floatingLabel}
               onClick={() => trackEvent('whatsapp_click', { location: 'footer' })}
               className="inline-flex items-center gap-2 min-h-[44px] px-5 py-2.5 rounded-full border border-berry bg-surface-white text-xs font-medium uppercase tracking-[0.08em] text-berry hover:bg-berry hover:text-surface-white hover:-translate-y-0.5 hover:shadow-sm active:scale-[0.98] transition-all duration-150 ease-out focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-plum"
             >
               <MessageCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
-              <span>{siteConfig.whatsapp.footerLabel}</span>
+              <span className="whitespace-nowrap">
+                {siteConfig.whatsapp.footerLabel} · {siteConfig.whatsapp.displayNumber}
+              </span>
             </a>
 
             <p className="text-xs font-medium uppercase tracking-[0.06em] text-ink-plum tabular-nums">

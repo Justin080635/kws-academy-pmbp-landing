@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from 'react';
  * Respects prefers-reduced-motion by revealing immediately without motion.
  */
 export function useRevealOnce<T extends HTMLElement = HTMLDivElement>(
-  threshold = 0.12,
+  threshold = 0.02,
 ) {
   const ref = useRef<T>(null);
   const [isVisible, setIsVisible] = useState<boolean>(() => {
@@ -32,7 +32,7 @@ export function useRevealOnce<T extends HTMLElement = HTMLDivElement>(
           }
         }
       },
-      { threshold, rootMargin: '0px 0px -24px 0px' },
+      { threshold, rootMargin: '0px 0px 140px 0px' },
     );
 
     observer.observe(node);

@@ -82,8 +82,8 @@ export function HeroSection() {
                     variant="hero"
                     eager
                     objectPosition={siteConfig.heroImagePosition}
-                    width={5698}
-                    height={3799}
+                    width={1600}
+                    height={1067}
                     className="w-full aspect-[4/4.5] sm:aspect-[4/4.4] lg:aspect-[4/4.6] rounded-t-[999px] rounded-b-[28px] border border-arch-border"
                   >
                     {/* Subtle --deep-plum tint at the sides */}
@@ -116,7 +116,7 @@ export function HeroSection() {
                     <div
                       key={item.label}
                       style={{ animationDelay: `${260 + idx * 60}ms` }}
-                      className="kws-hero-stagger flex items-center justify-center text-center min-h-[54px] rounded-2xl border border-glass-border bg-ink-plum/75 backdrop-blur-md px-3 py-2.5 shadow-[0_10px_28px_rgba(28,25,21,0.22)]"
+                      className="kws-hero-stagger flex items-center justify-center text-center min-h-[54px] rounded-2xl border border-glass-border bg-ink-plum/80 backdrop-blur-sm px-3 py-2.5 shadow-[0_10px_28px_rgba(28,25,21,0.22)]"
                     >
                       <span className="text-xs sm:text-[13px] font-medium text-surface-white leading-snug">
                         {item.label}

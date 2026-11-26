@@ -84,6 +84,7 @@ export function PhotoSlot({
           alt={alt}
           width={width}
           height={height}
+          decoding="async"
           loading={eager ? 'eager' : lazy ? 'lazy' : undefined}
           fetchPriority={eager ? 'high' : undefined}
           referrerPolicy="no-referrer"
