@@ -5,7 +5,7 @@ import {
   isHoneypotTriggered,
   sanitizeSpreadsheetCell,
   validateStep1,
-} from '../../src/utils/validation';
+} from '../../src/utils/validation.js';
 
 export interface ServiceAccountCredentials {
   client_email: string;

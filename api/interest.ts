@@ -5,7 +5,7 @@ import {
   buildContactFingerprint,
   parseServiceAccountCredentials,
   validateAndNormalizeSubmission,
-} from './_lib/sheets';
+} from './_lib/sheets.js';
 
 const MAX_BODY_BYTES = 32 * 1024;
 const recentSubmissionCache = new Map<string, number>();
