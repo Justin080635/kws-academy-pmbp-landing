@@ -1,0 +1,6 @@
+{
+  "name": "KWS Academy — PMBP",
+  "description": "Landing and prospect interest page for KWS Academy's Professional Marketing & Brand Communications Programme (PMBP).",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,329 @@
+@import "tailwindcss";
+
+/*
+ * KWS Academy Brand Tokens
+ * Defined as CSS custom properties and mapped into Tailwind v4 @theme.
+ */
+:root {
+  --ink-plum: #432433;
+  --deep-plum: #57253E;
+  --berry: #94325B;
+  --berry-hover: #7D284C;
+  --orchid: #CB74AA;
+  --blush: #F8EEF3;
+  --offwhite: #FDFAFB;
+  --near-black: #1C1915;
+
+  --surface-white: #FFFFFF;
+  --body-muted: rgba(28, 25, 21, 0.76);
+  --plum-border: rgba(67, 36, 51, 0.14);
+  --plum-border-strong: rgba(67, 36, 51, 0.28);
+  --on-dark: #FDFAFB;
+  --on-dark-muted: rgba(253, 250, 251, 0.84);
+  --on-dark-border: rgba(253, 250, 251, 0.18);
+  --glass-surface: rgba(253, 250, 251, 0.12);
+  --glass-border: rgba(203, 116, 170, 0.38);
+  --arch-border: rgba(203, 116, 170, 0.3);
+  --error: #B91C1C;
+  --error-bg: #FEF2F2;
+  --success: #166534;
+  --success-bg: #ECFDF5;
+
+  --font-display: "Jost", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-body: "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
+}
+
+@theme inline {
+  --color-ink-plum: var(--ink-plum);
+  --color-deep-plum: var(--deep-plum);
+  --color-berry: var(--berry);
+  --color-berry-hover: var(--berry-hover);
+  --color-orchid: var(--orchid);
+  --color-blush: var(--blush);
+  --color-offwhite: var(--offwhite);
+  --color-near-black: var(--near-black);
+  --color-surface-white: var(--surface-white);
+  --color-body-muted: var(--body-muted);
+  --color-plum-border: var(--plum-border);
+  --color-plum-border-strong: var(--plum-border-strong);
+  --color-on-dark: var(--on-dark);
+  --color-on-dark-muted: var(--on-dark-muted);
+  --color-on-dark-border: var(--on-dark-border);
+  --color-glass-surface: var(--glass-surface);
+  --color-glass-border: var(--glass-border);
+  --color-arch-border: var(--arch-border);
+  --color-error: var(--error);
+  --color-error-bg: var(--error-bg);
+  --color-success: var(--success);
+  --color-success-bg: var(--success-bg);
+
+  --font-display: var(--font-display);
+  --font-body: var(--font-body);
+}
+
+@layer base {
+  html {
+    font-family: var(--font-body);
+    color: var(--near-black);
+    background-color: var(--offwhite);
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background-color: var(--offwhite);
+    color: var(--near-black);
+    overflow-x: clip;
+  }
+}
+
+.text-balance {
+  text-wrap: balance;
+}
+
+/* Concentric Havenly-style tick-mark ring in --berry at 30% opacity */
+.kws-arc-ticks {
+  background: repeating-conic-gradient(
+    from -90deg,
+    color-mix(in srgb, var(--berry) 30%, transparent) 0deg 0.7deg,
+    transparent 0.7deg 4deg
+  );
+  -webkit-mask-image: radial-gradient(
+    circle closest-side,
+    transparent calc(100% - 11px),
+    #000 calc(100% - 10px),
+    #000 calc(100% - 1px),
+    transparent 100%
+  );
+  mask-image: radial-gradient(
+    circle closest-side,
+    transparent calc(100% - 11px),
+    #000 calc(100% - 10px),
+    #000 calc(100% - 1px),
+    transparent 100%
+  );
+}
+
+/* Circular arc card placement, 700ms fan-out on reveal, and 10px outward radial hover */
+.kws-arc-card {
+  position: absolute;
+  left: 50%;
+  top: 100%;
+  width: var(--card-w);
+  opacity: 0;
+  transform: translate(-50%, -50%) rotate(0deg) translateY(calc(-0.35 * var(--R))) scale(0.92);
+  transition-property: transform, opacity, box-shadow;
+  transition-duration: 700ms, 550ms, 200ms;
+  transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1), ease-out, ease-out;
+}
+
+.kws-arc-card[data-visible="true"] {
+  opacity: 1;
+  transform: translate(-50%, -50%) rotate(var(--theta)) translateY(calc(-1 * var(--R)));
+}
+
+.kws-arc-card[data-visible="true"]:hover {
+  transition-delay: 0ms;
+  transition-duration: 200ms;
+  transform: translate(-50%, -50%) rotate(var(--theta)) translateY(calc(-1 * var(--R) - 10px));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kws-arc-card,
+  .kws-arc-card[data-visible="true"],
+  .kws-arc-card[data-visible="true"]:hover {
+    opacity: 1;
+    transition: none !important;
+    transform: translate(-50%, -50%) rotate(var(--theta)) translateY(calc(-1 * var(--R))) !important;
+  }
+}
+
+/* Hero load-in sequence (transform & opacity only, ease-out) */
+@keyframes kwsRiseIn {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.kws-hero-stagger {
+  animation: kwsRiseIn 520ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* Form step transition (250ms fade & slide, transform & opacity only) */
+@keyframes kwsStepIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.kws-step-enter {
+  animation: kwsStepIn 250ms ease-out both;
+}
+
+/* Selected chip 120ms pop */
+@keyframes kwsChipPop {
+  0% {
+    transform: scale(0.97);
+  }
+  65% {
+    transform: scale(1.015);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.kws-chip-selected {
+  animation: kwsChipPop 120ms ease-out both;
+}
+
+/* Success checkmark 400ms draw-in */
+@keyframes kwsCheckDraw {
+  from {
+    stroke-dashoffset: 36;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.kws-check-draw {
+  stroke-dasharray: 36;
+  stroke-dashoffset: 0;
+  animation: kwsCheckDraw 400ms ease-out both;
+}
+
+/* Continuous keyword marquee: transform-only, seamless -50% loop, edge fade, desktop pause on hover */
+@keyframes kwsMarquee {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.kws-marquee-viewport {
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(
+    to right,
+    transparent 0%,
+    #000 clamp(24px, 6vw, 96px),
+    #000 calc(100% - clamp(24px, 6vw, 96px)),
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to right,
+    transparent 0%,
+    #000 clamp(24px, 6vw, 96px),
+    #000 calc(100% - clamp(24px, 6vw, 96px)),
+    transparent 100%
+  );
+}
+
+.kws-marquee-track {
+  display: flex;
+  width: max-content;
+  will-change: transform;
+  animation: kwsMarquee var(--marquee-duration, 40s) linear infinite;
+}
+
+.kws-marquee-group {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  width: max-content;
+  white-space: nowrap;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .kws-marquee:hover .kws-marquee-track {
+    animation-play-state: paused;
+  }
+}
+
+/* Respect prefers-reduced-motion across all transitions and animations */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .kws-hero-stagger,
+  .kws-step-enter,
+  .kws-chip-selected,
+  .kws-check-draw {
+    animation: none !important;
+    transition: none !important;
+    transform: none !important;
+  }
+
+  .kws-marquee-viewport {
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+
+  .kws-marquee-track {
+    width: 100%;
+    justify-content: center;
+    animation: none !important;
+    transform: none !important;
+    will-change: auto;
+  }
+
+  .kws-marquee-group {
+    width: 100%;
+    flex-wrap: wrap;
+    justify-content: center;
+    white-space: normal;
+    row-gap: 0.5rem;
+  }
+
+  .kws-marquee-first-repeat {
+    width: 100%;
+    max-width: 100%;
+    flex-shrink: 1 !important;
+    flex-wrap: wrap;
+    justify-content: center;
+    row-gap: 0.5rem;
+    column-gap: clamp(0.875rem, 2vw, 1.75rem) !important;
+    padding-inline: 1.5rem !important;
+    font-size: clamp(22px, 3.2vw, 46px);
+    letter-spacing: 0.1em;
+  }
+
+  .kws-marquee-group-clone,
+  .kws-marquee-repeat,
+  .kws-marquee-trailing-sep {
+    display: none !important;
+  }
+
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
+
+/* Hide scrollbars cleanly for horizontal scroll-snap on mobile */
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
